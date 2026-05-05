@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/media_editor_models.dart';
@@ -65,31 +66,35 @@ class _DrawingCanvasWidgetState extends State<DrawingCanvasWidget> {
     );
   }
 
-  /// Construire la barre d'outils de dessin
   Widget _buildDrawingToolbar() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.8),
-        borderRadius: BorderRadius.circular(16),
-        backdropFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Sélecteur de couleur
-          _buildColorPalette(),
-          
-          const SizedBox(height: 12),
-          
-          // Slider de taille de pinceau
-          _buildBrushSizeSlider(),
-          
-          const SizedBox(height: 12),
-          
-          // Boutons d'action
-          _buildActionButtons(),
-        ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.black.withOpacity(0.8),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Sélecteur de couleur
+              _buildColorPalette(),
+              
+              const SizedBox(height: 12),
+              
+              // Slider de taille de pinceau
+              _buildBrushSizeSlider(),
+              
+              const SizedBox(height: 12),
+              
+              // Boutons d'action
+              _buildActionButtons(),
+            ],
+          ),
+        ),
       ),
     );
   }

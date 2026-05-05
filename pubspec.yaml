@@ -61,11 +61,14 @@ dependencies:
   flutter_stripe: ^11.1.0
   video_player: ^2.11.1
   just_audio: ^0.10.5
+  sensors_plus: ^6.1.1
+  flutter_webrtc: ^0.12.0
   # Nouvelles dépendances pour l'éditeur
   image: ^4.0.0                    # Traitement d'images
   flutter_image_compress: ^2.0.0   # Compression d'images
   uuid: ^4.0.0                     # Génération d'IDs uniques
   audioplayers: ^6.1.0             # Lecture audio pour musique
+  screenshot: ^3.0.0               # Capture d'écran
 dev_dependencies:
   flutter_test:
     sdk: flutter

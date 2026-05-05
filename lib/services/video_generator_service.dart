@@ -5,10 +5,6 @@ import '../services/auth_service.dart';
 import '../models/video.dart';
 import 'package:flutter/foundation.dart';
 
-<<<<<<< HEAD
-class VideoGeneratorService {
-  /// Générer une vidéo via Pexels Videos API
-=======
 import '../models/video_generator_models.dart';
 
 class VideoGeneratorService {
@@ -39,13 +35,12 @@ class VideoGeneratorService {
           'productCategory': 'Marketing',
           'keyBenefits': ['Orchestration AI'],
           'targetAudience': 'Entrepreneurs',
-          'productDescription': prompt, // Corrected field name to match backend DTO
+          'productDescription': prompt,
         }),
       ).timeout(const Duration(seconds: 45));
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        // The backend returns an array of ideas, we take the first one
         final List<dynamic> ideasJson = data is List ? data : (data['ideas'] ?? [data]);
         if (ideasJson.isEmpty) throw Exception('No video ideas generated');
         return VideoIdea.fromJson(ideasJson.first);
@@ -58,60 +53,30 @@ class VideoGeneratorService {
     }
   }
 
-  /// Rechercher une vidéo via Pexels Videos API (Backend search)
->>>>>>> wassim
+  /// Rechercher une vidéo via Pexels Videos API
   static Future<Video> generateVideo({
     required String description,
     String? category,
     String? specificObject,
-    String? duration, // 'short', 'medium', 'long'
-    String? orientation, // 'portrait', 'landscape', 'square'
+    String? duration,
+    String? orientation,
   }) async {
     try {
       final token = AuthService().accessToken;
       if (token == null) throw Exception('Not authenticated');
 
-<<<<<<< HEAD
-      final url = Uri.parse('${ApiConfig.baseUrl}/video-generator/generate');
-=======
       final url = Uri.parse(ApiConfig.searchVideoUrl);
->>>>>>> wassim
 
-      // Construire la query optimale - priorité: objet spécifique > description
       String query = '';
-      
-      // Priorité 1: Objet spécifique (le plus important)
       if (specificObject != null && specificObject.isNotEmpty) {
         query = specificObject;
       }
-      
-      // Priorité 2: Description
       if (description.isNotEmpty) {
-        if (query.isEmpty) {
-          query = description;
-        } else {
-          query = '$query $description';
-        }
+        query = query.isEmpty ? description : '$query $description';
       }
-      
-      // Priorité 3: Catégorie
       if (category != null && category.isNotEmpty) {
-        if (query.isEmpty) {
-          query = category;
-        } else {
-          query = '$query $category';
-        }
+        query = query.isEmpty ? category : '$query $category';
       }
-
-<<<<<<< HEAD
-      print('🎬 [VideoGenerator] Generating video...');
-      print('🎬 [VideoGenerator] Query: $query');
-      print('🎬 [VideoGenerator] Duration: $duration');
-=======
-      print('🎬 [VideoGenerator] Searching stock video...');
-      print('🎬 [VideoGenerator] Query: $query');
->>>>>>> wassim
-      print('🎬 [VideoGenerator] Orientation: $orientation');
 
       final response = await http.post(
         url,
@@ -120,39 +85,19 @@ class VideoGeneratorService {
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-<<<<<<< HEAD
-          'description': query,
-          'category': category,
-          'duration': duration,
-=======
           'query': query,
->>>>>>> wassim
           'orientation': orientation,
         }),
       ).timeout(const Duration(seconds: 30));
 
-      debugPrint('🎬 [VideoGenerator] Status: ${response.statusCode}');
-
       if (response.statusCode == 201 || response.statusCode == 200) {
         final data = jsonDecode(response.body);
-<<<<<<< HEAD
-        final video = Video.fromJson(data);
-        print('✅ [VideoGenerator] Video generated: ${video.id}');
-        print('✅ [VideoGenerator] Duration: ${video.durationFormatted}');
-        print('✅ [VideoGenerator] Resolution: ${video.resolution}');
-=======
-        if (data == null) throw Exception('No video found for this query');
-        final video = Video.fromJson(data);
-        print('✅ [VideoGenerator] Video found: ${video.id}');
->>>>>>> wassim
-        return video;
+        if (data == null) throw Exception('No video found');
+        return Video.fromJson(data);
       } else {
-        debugPrint('❌ [VideoGenerator] Error: ${response.statusCode}');
-        debugPrint('❌ [VideoGenerator] Body: ${response.body}');
         throw Exception('Failed to generate video: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint('❌ [VideoGenerator] Exception: $e');
       rethrow;
     }
   }

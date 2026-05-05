@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/media_editor_models.dart';
 
+
 /// Widget de texte transformable avec gestes avancés (pinch-to-zoom, rotation, déplacement)
 class TransformableTextWidget extends StatefulWidget {
   final EditableTextElement element;

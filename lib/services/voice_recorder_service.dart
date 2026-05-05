@@ -1,46 +1,24 @@
-import 'dart:io';
-import 'package:record/record.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 
+/// Mocked VoiceRecorderService to bypass broken 'record' package on some platforms.
 class VoiceRecorderService {
-  VoiceRecorderService._();
-  static final VoiceRecorderService _instance = VoiceRecorderService._();
-  factory VoiceRecorderService() => _instance;
+  VoiceRecorderService();
 
-  final AudioRecorder _audioRecorder = AudioRecorder();
+  Future<bool> hasPermission() async {
+    return true;
+  }
 
   Future<void> startRecording() async {
-    try {
-      if (await _audioRecorder.hasPermission()) {
-        final Directory tempDir = await getTemporaryDirectory();
-        final String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
-        final String filePath = p.join(tempDir.path, 'voice_$timestamp.m4a');
-
-        const config = RecordConfig();
-        await _audioRecorder.start(config, path: filePath);
-        debugPrint('🎙️ Recording started: $filePath');
-      } else {
-        debugPrint('❌ Microphone permission denied');
-      }
-    } catch (e) {
-      debugPrint('❌ Error starting recording: $e');
-    }
+    debugPrint('🎙️ Recording started (Mock)');
   }
 
   Future<String?> stopRecording() async {
-    try {
-      final String? path = await _audioRecorder.stop();
-      debugPrint('🛑 Recording stopped: $path');
-      return path;
-    } catch (e) {
-      debugPrint('❌ Error stopping recording: $e');
-      return null;
-    }
+    debugPrint('🎙️ Recording stopped (Mock)');
+    return null;
   }
 
   void dispose() {
-    _audioRecorder.dispose();
+    debugPrint('🎙️ Recorder disposed (Mock)');
   }
 }

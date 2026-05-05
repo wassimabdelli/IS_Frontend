@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import '../services/auth_service.dart';
 import '../models/persona_model.dart';
@@ -184,7 +185,52 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
-  // Premium upgrade flow is not enabled in this branch.
+  // Premium upgrade flow
+
+  Future<bool> stripeUpgradeAccount() async {
+    _isUpgradeLoading = true;
+    _upgradeErrorMessage = null;
+    notifyListeners();
+
+    try {
+      // 1. Create PaymentIntent on backend
+      final data = await _authService.createStripeSubscription();
+      final clientSecret = data['clientSecret'] as String;
+      final publishableKey = data['publishableKey'] as String;
+      final paymentIntentId = data['paymentIntentId'] as String;
+
+      // 2. Initialize Stripe
+      Stripe.publishableKey = publishableKey;
+
+      // 3. Initialize Payment Sheet
+      await Stripe.instance.initPaymentSheet(
+        paymentSheetParameters: SetupPaymentSheetParameters(
+          paymentIntentClientSecret: clientSecret,
+          merchantDisplayName: 'IdeaSpark AI',
+          style: ThemeMode.dark,
+        ),
+      );
+
+      // 4. Present Payment Sheet
+      await Stripe.instance.presentPaymentSheet();
+
+      // 5. Confirm on backend
+      await _authService.confirmSubscription(paymentIntentId);
+
+      _isUpgradeLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      if (e is StripeException) {
+        _upgradeErrorMessage = e.error.localizedMessage;
+      } else {
+        _upgradeErrorMessage = e.toString();
+      }
+      _isUpgradeLoading = false;
+      notifyListeners();
+      return false;
+    }
+  }
 
   Future<void> signOut() async {
     await _authService.signOut();

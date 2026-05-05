@@ -1,21 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ideaspark/models/video_generator_models.dart';
-import 'package:ideaspark/services/video_generator_service.dart';
-<<<<<<< HEAD
-=======
 import 'package:ideaspark/services/video_idea_generator_service.dart';
->>>>>>> wassim
 
 void main() {
   group('VideoIdeaGeneratorService Tests', () {
     late VideoIdeaGeneratorService service;
 
     setUp(() {
-<<<<<<< HEAD
       service = VideoIdeaGeneratorService();
-=======
-      service =   VideoIdeaGeneratorService();
->>>>>>> wassim
     });
 
     test('Should generate requested number of ideas (batch)', () async {
@@ -104,19 +96,17 @@ void main() {
             creatorType: CreatorType.ecommerceBrand,
             tone: VideoTone.trendy,
             language: VideoLanguage.english,
-            productName: "Test",
+            productName: "VaryTest",
             productCategory: "Test",
             keyBenefits: [],
             targetAudience: "Test",
-            batchSize: 2,
+            batchSize: 3,
         );
-        
+
         final ideas = await service.generateIdeas(request, useRemote: false);
         
-        // Hooks might be different
-        bool differentHooks = ideas[0].hook != ideas[1].hook;
-        expect(differentHooks, true);
-    });
-
+        // Hooks should be different
+        expect(ideas[0].hook != ideas[1].hook, true);
+     });
   });
 }

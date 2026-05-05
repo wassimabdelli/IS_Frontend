@@ -1,15 +1,10 @@
-import 'dart:typed_data';
 import 'dart:io';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:uuid/uuid.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:screenshot/screenshot.dart';
+
 import '../../models/media_editor_models.dart';
-import '../../models/edited_image.dart';
 
 /// Éditeur d'images avancé inspiré des Stories Instagram
 class AdvancedImageEditorScreen extends StatefulWidget {

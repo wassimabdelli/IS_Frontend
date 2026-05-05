@@ -24,10 +24,6 @@ class ApiConfig {
 
   // Video Generator Endpoints
   static String get videoGeneratorBase => '$baseUrl/video-generator';
-<<<<<<< HEAD
-=======
-  static String get searchVideoUrl => '$videoGeneratorBase/search';
->>>>>>> wassim
   static String get generateVideoIdeasUrl => '$videoGeneratorBase/generate';
   static String get analyzeVideoImageUrl => '$videoGeneratorBase/analyze-image';
   static String get refineVideoIdeaUrl => '$videoGeneratorBase/refine';
@@ -54,10 +50,7 @@ class ApiConfig {
   // Product Generator (IA Finetuning) Endpoints
   static String get iaFinetuningBase => '$baseUrl/ia-finetuning';
   static String get generateProductIdeaUrl => '$iaFinetuningBase/generate';
-<<<<<<< HEAD
-=======
   static String get decomposePromptUrl => '$iaFinetuningBase/decompose';
->>>>>>> wassim
   static String get saveProductIdeaUrl => '$iaFinetuningBase/product-ideas/save';
   static String get getProductIdeasHistoryUrl => '$iaFinetuningBase/product-ideas/history';
   static String get getProductIdeasFavoritesUrl => '$iaFinetuningBase/product-ideas/favorites';
@@ -209,6 +202,25 @@ class ApiConfig {
   static String get instagramPublishUrl => '$instagramAuthBase/publish';
   static String get instagramPublishUploadUrl => '$instagramAuthBase/publish-upload';
 
+  // Stripe & Subscription Endpoints
+  static String get stripeBase => '$baseUrl/stripe';
+  static String get stripeCreateSubscriptionUrl => '$stripeBase/create-subscription';
+  static String get usersConfirmSubscriptionUrl => '$usersBase/confirm-subscription';
+
+  // Challenges Endpoints
+  static String get challengesBase => '$baseUrl/challenges';
+  static String get discoverChallengesUrl => '$challengesBase/discover';
+  static String brandChallengesUrl(String brandId) => '$challengesBase/brand/$brandId';
+  static String publishChallengeUrl(String id) => '$challengesBase/$id/publish';
+  static String getChallengeSubmissionsUrl(String id) => '$challengesBase/$id/submissions';
+  static String submitVideoUrl(String id) => '$challengesBase/$id/submit';
+  static String shortlistSubmissionUrl(String id) => '$challengesBase/submissions/$id/shortlist';
+  static String declareWinnerUrl(String id) => '$challengesBase/submissions/$id/winner';
+  static String submissionRevisionUrl(String id) => '$challengesBase/submissions/$id/revision';
+  static String rateSubmissionUrl(String id) => '$challengesBase/submissions/$id/rate';
+  static String getBrandChallengeStatsUrl(String brandId) => '$challengesBase/brand/$brandId/stats';
+  static String get getMySubmissionsUrl => '$challengesBase/my/submissions';
+
   // Google Sign-In Web Client ID (set via --dart-define=GOOGLE_WEB_CLIENT_ID=...)
   static const String googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
@@ -225,20 +237,4 @@ class ApiConfig {
     'FALLBACK_TO_LOCAL',
     defaultValue: true,
   );
-
-  // YouTube Auth & Publishing Endpoints
-  static String get youtubeAuthBase => '$baseUrl/youtube-auth';
-  static String get youtubeStartUrl => '$youtubeAuthBase/start';
-  static String get youtubeMeUrl => '$youtubeAuthBase/me';
-  static String get youtubeDisconnectUrl => '$youtubeAuthBase/disconnect';
-  static String get youtubePublishUrl => '$youtubeAuthBase/publish';
-  static String get youtubePublishUploadUrl => '$youtubeAuthBase/publish-upload';
-
-  // Instagram Auth & Publishing Endpoints
-  static String get instagramAuthBase => '$baseUrl/instagram-auth';
-  static String get instagramStartUrl => '$instagramAuthBase/start';
-  static String get instagramMeUrl => '$instagramAuthBase/me';
-  static String get instagramDisconnectUrl => '$instagramAuthBase/disconnect';
-  static String get instagramPublishUrl => '$instagramAuthBase/publish';
-  static String get instagramPublishUploadUrl => '$instagramAuthBase/publish-upload';
 }

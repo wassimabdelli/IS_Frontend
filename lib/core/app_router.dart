@@ -276,7 +276,7 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: '/social-video-trends',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => PageShell(
           child: LocaleRebuilder(builder: (_) => const SocialVideoTrendsScreen()),
         ),
@@ -409,27 +409,27 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: '/professional-dashboard',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const ProfessionalDashboardScreen(),
       ),
       GoRoute(
         path: '/professional-dashboard/views',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const ViewsAnalyticsScreen(),
       ),
       GoRoute(
         path: '/professional-dashboard/interactions',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const InteractionsAnalyticsScreen(),
       ),
       GoRoute(
         path: '/professional-dashboard/followers',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const FollowersAnalyticsScreen(),
       ),
       GoRoute(
         path: '/professional-dashboard/trending-audio',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const TrendingAudioScreen(),
       ),
       GoRoute(
@@ -492,7 +492,7 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: '/video-editor',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
           final videoUrl = extra?['videoUrl'] as String? ?? '';
@@ -509,7 +509,7 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: '/edited-videos-history',
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => PageShell(
           child: LocaleRebuilder(builder: (_) => const EditedVideosHistoryScreen()),
         ),
@@ -532,6 +532,11 @@ GoRouter createAppRouter() {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: '/agent-full-access',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AgentFullAccessScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

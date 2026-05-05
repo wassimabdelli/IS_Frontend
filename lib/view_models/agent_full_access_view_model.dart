@@ -103,8 +103,14 @@ class AgentFullAccessViewModel extends ChangeNotifier {
   Future<void> _runVideoAgent(String prompt) async {
     try {
       // 1. Generate Video Idea (Script)
+      _videoIdea = await VideoGeneratorService.generateVideoIdeaFromPrompt(
+        prompt: prompt,
+      );
+      notifyListeners();
+
+      // 2. Search for a background video based on the title/hook
       _generatedVideo = await VideoGeneratorService.generateVideo(
-        description: prompt,
+        description: _videoIdea?.title ?? prompt,
         category: 'lifestyle',
       );
       notifyListeners();

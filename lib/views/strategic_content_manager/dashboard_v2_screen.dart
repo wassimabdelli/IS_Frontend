@@ -144,9 +144,6 @@ class _DashboardContentState extends State<DashboardContent>
     if (user == null) return;
 
     final isIncomplete = (user.username?.isEmpty ?? true) ||
-        (user.role == null) ||
-
-
         (user.skills?.isEmpty ?? true) ||
         (user.interests?.isEmpty ?? true);
 
@@ -295,6 +292,8 @@ class _DashboardContentState extends State<DashboardContent>
                     ),
                     const SizedBox(height: 32),
                     _buildAgentAccessSection(context),
+                    const SizedBox(height: 20),
+                    _buildFullAgentAccessSection(context),
                     const SizedBox(height: 32),
                     _buildSectionHeader(context, 'Quick Actions'),
                     _buildGeneratorsGrid(context, vm),
@@ -467,7 +466,6 @@ class _DashboardContentState extends State<DashboardContent>
   // ─── Agent Access section ──────────────────────────────────────────────────
 
   Widget _buildAgentAccessSection(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () => context.push('/campaign-manager'), // Use the Campaign Manager Hub
       child: Container(
@@ -481,60 +479,60 @@ class _DashboardContentState extends State<DashboardContent>
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF7C3AED).withOpacity(0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.5, end: 1.0),
-                  duration: const Duration(seconds: 1),
-                  curve: Curves.easeInOut,
-                  builder: (context, val, child) {
-                    return Container(
-                      width: 8, height: 8,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF4ADE80),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF4ADE80).withOpacity(val * 0.5),
-                            blurRadius: 10 * val,
-                            spreadRadius: 2 * val,
-                          )
-                        ],
-                      ),
-                    );
-                  },
-                  onEnd: () {
-                    // Loop animation by rebuilding (simplified pulse)
-                  },
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Campaign Manager',
-                  style: GoogleFonts.syne(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Agent IA en surveillance continue. 2 alertes détectées.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.white.withOpacity(0.8),
+            color: const Color(0xFF7C3AED).withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0.5, end: 1.0),
+                duration: const Duration(seconds: 1),
+                curve: Curves.easeInOut,
+                builder: (context, val, child) {
+                  return Container(
+                    width: 8, height: 8,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF4ADE80),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF4ADE80).withValues(alpha: val * 0.5),
+                          blurRadius: 10 * val,
+                          spreadRadius: 2 * val,
+                        )
+                      ],
+                    ),
+                  );
+                },
+                onEnd: () {
+                  // Loop animation by rebuilding (simplified pulse)
+                },
               ),
+              const SizedBox(width: 8),
+              Text(
+                'Campaign Manager',
+                style: GoogleFonts.syne(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Agent IA en surveillance continue. 2 alertes détectées.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.white.withValues(alpha: 0.8),
             ),
+          ),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -551,18 +549,76 @@ class _DashboardContentState extends State<DashboardContent>
     );
   }
 
+  Widget _buildFullAgentAccessSection(BuildContext context) {
+    return GestureDetector(
+      onTap: () => context.push('/agent-full-access'),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.bolt_rounded,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Agent Full Access',
+                    style: GoogleFonts.syne(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    'Décomposeur IA & Orchestration Stratégique',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildVmMetric(String val, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
+        color: Colors.white.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
           Text(val, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white, fontFamily: 'Space Mono')),
           const SizedBox(height: 2),
-          Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white.withOpacity(0.7))),
+          Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: 0.7))),
         ],
       ),
     );
@@ -1684,156 +1740,6 @@ class _AISuggestion extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TrendSectionColors {
-  final Color background;
-  final Color title;
-  final Color subtitle;
-
-  const _TrendSectionColors({
-    required this.background,
-    required this.title,
-    required this.subtitle,
-  });
-}
-
-class _TrendsPanelSection extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final Color background;
-  final Color titleColor;
-  final Color subtitleColor;
-  final String logoUrl;
-  final VoidCallback onTap;
-  final VoidCallback? onCtaTap;
-  final bool showCta;
-
-  const _TrendsPanelSection({
-    required this.title,
-    required this.subtitle,
-    required this.background,
-    required this.titleColor,
-    required this.subtitleColor,
-    required this.logoUrl,
-    required this.onTap,
-    this.onCtaTap,
-    this.showCta = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isCompact = constraints.maxHeight < 118;
-        final contentPadding = EdgeInsets.fromLTRB(
-          16,
-          isCompact ? 10 : 14,
-          16,
-          isCompact ? 8 : 12,
-        );
-        final logoSize = (constraints.maxHeight * (showCta ? 0.42 : 0.72))
-            .clamp(isCompact ? 84.0 : 96.0, 132.0);
-        final titleSize = isCompact ? 16.0 : 18.0;
-        final subtitleSize = isCompact ? 11.0 : 12.0;
-
-        return Material(
-          color: background,
-          borderRadius: BorderRadius.circular(20),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              padding: contentPadding,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.syne(
-                                  fontSize: titleSize,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.05,
-                                  color: titleColor,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                subtitle,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: subtitleSize,
-                                  height: 1.18,
-                                  color: subtitleColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          width: logoSize,
-                          height: logoSize,
-                          child: Image.asset(
-                            logoUrl,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Center(
-                                child: Icon(
-                                  Icons.image_not_supported_outlined,
-                                  color: subtitleColor,
-                                  size: isCompact ? 26 : 30,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (showCta) ...[
-                    const SizedBox(height: 8),
-                    FilledButton(
-                      onPressed: onCtaTap ?? onTap,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: cs.primary,
-                        foregroundColor: cs.onPrimary,
-                        minimumSize: const Size(double.infinity, 44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        "Let's Explore!",
-                        style: GoogleFonts.syne(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

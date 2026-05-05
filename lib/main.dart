@@ -1,17 +1,18 @@
+import 'package:flutter/foundation.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-//import 'package:firebase_core/firebase_core.dart';
+
 import 'core/app_theme.dart';
 import 'core/app_router.dart';
 import 'view_models/auth_view_model.dart';
 import 'view_models/home_view_model.dart';
 import 'view_models/theme_view_model.dart';
 import 'view_models/locale_view_model.dart';
-// Lazy imports - chargés seulement quand nécessaire
-import 'services/video_generator_service.dart';
+
+// Services et ViewModels
 import 'services/video_idea_generator_service.dart';
 import 'view_models/video_idea_generator_view_model.dart';
 import 'view_models/slogan_view_model.dart';
@@ -23,23 +24,10 @@ import 'services/notification_service.dart';
 import 'view_models/settings_view_model.dart';
 import 'view_models/social_view_model.dart';
 import 'view_models/profile_view_model.dart';
+import 'view_models/collaboration_view_model.dart';
 import 'voice/global_voice_controller.dart';
 import 'voice/hands_free_mode_controller.dart';
 import 'ui/widgets/global_voice_overlay.dart';
-import 'services/deep_link_service.dart';
-//import 'services/notification_service.dart';
-
-import 'view_models/theme_view_model.dart';
-import 'view_models/locale_view_model.dart';
-
-import 'view_models/plan_view_model.dart';
-import 'view_models/brand_view_model.dart';
-import 'view_models/collaboration_view_model.dart';
-import 'view_models/slogan_view_model.dart';
-import 'view_models/product_idea_view_model.dart';
-import 'view_models/video_idea_generator_view_model.dart';
-import 'services/video_idea_generator_service.dart';
-import 'view_models/challenge_view_model.dart';
 import 'services/call_service.dart';
 import 'modules/chat/call_screen.dart';
 
@@ -139,6 +127,7 @@ class _IdeaSparkAppState extends State<IdeaSparkApp> {
         ChangeNotifierProvider.value(value: _getLazyCollaborationViewModel()),
         ChangeNotifierProvider.value(value: _getLazySocialViewModel()),
         ChangeNotifierProvider.value(value: _getLazyProfileViewModel()),
+        ChangeNotifierProvider.value(value: _getLazyGlobalVoiceController()),
         
         // ⚡ Services complexes - initialisés à la demande
         Provider.value(value: _getLazyVideoIdeaGeneratorService()),
@@ -184,6 +173,7 @@ class _IdeaSparkAppState extends State<IdeaSparkApp> {
   static CollaborationViewModel? _collaborationViewModel;
   static SocialViewModel? _socialViewModel;
   static ProfileViewModel? _profileViewModel;
+  static GlobalVoiceController? _globalVoiceController;
   static VideoIdeaGeneratorService? _videoIdeaGeneratorService;
   static VideoIdeaGeneratorViewModel? _videoIdeaGeneratorViewModel;
   static HandsFreeModeController? _handsFreeModeController;
@@ -218,6 +208,10 @@ class _IdeaSparkAppState extends State<IdeaSparkApp> {
 
   ProfileViewModel _getLazyProfileViewModel() {
     return _profileViewModel ??= ProfileViewModel();
+  }
+
+  GlobalVoiceController _getLazyGlobalVoiceController() {
+    return _globalVoiceController ??= GlobalVoiceController();
   }
 
   VideoIdeaGeneratorService _getLazyVideoIdeaGeneratorService() {

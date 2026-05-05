@@ -32,20 +32,20 @@ class _SidebarNavigationState extends State<SidebarNavigation> {
                 _buildSectionHeader(context, 'Menu'),
                 _SidebarItem(
                   icon: Icons.home_rounded,
-                  label: context.tr('nav_dashboard'),
+                  label: 'Tableau de Bord',
                   isActive: location == '/home',
                   onTap: () => context.go('/home'),
                 ),
                 _SidebarItem(
                   icon: Icons.label_important_outline_rounded,
-                  label: context.tr('nav_brands'),
+                  label: 'Marques',
                   isActive: location.startsWith('/brands-list') ||
                       location.startsWith('/brand-workspace'),
                   onTap: () => context.push('/brands-list'),
                 ),
                 _SidebarItem(
                   icon: Icons.calendar_month_rounded,
-                  label: context.tr('nav_calendar'),
+                  label: 'Calendrier',
                   badge: '3',
                   isActive: location.startsWith('/calendar'),
                   onTap: () => context.push('/calendar'),
@@ -77,6 +77,12 @@ class _SidebarNavigationState extends State<SidebarNavigation> {
                   label: 'Campaign Manager',
                   isActive: location.startsWith('/campaign-manager'),
                   onTap: () => context.go('/campaign-manager'),
+                ),
+                _SidebarItem(
+                  icon: Icons.bolt_rounded,
+                  label: 'Agent Full Access',
+                  isActive: location.startsWith('/agent-full-access'),
+                  onTap: () => context.push('/agent-full-access'),
                 ),
                 const SizedBox(height: 16),
                 _buildSectionHeader(context, 'Outils IA'),
@@ -278,12 +284,14 @@ class _SidebarItem extends StatelessWidget {
   final IconData icon;
   final String label;
   final bool isActive;
+  final String? badge;
   final VoidCallback onTap;
 
   const _SidebarItem({
     required this.icon,
     required this.label,
     this.isActive = false,
+    this.badge,
     required this.onTap,
   });
 
@@ -323,6 +331,22 @@ class _SidebarItem extends StatelessWidget {
                   ),
                 ),
               ),
+              if (badge != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: colorScheme.error,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    badge!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
