@@ -12,7 +12,7 @@ class ApiConfig {
     // return 'https://YOUR_NGROK_URL.ngrok.io'; // ← Décommentez et mettez votre URL ngrok
     // Use the correct network IP where backend is accessible
     // Backend confirmed working on this IP with all modules loaded
-    return 'http://10.0.2.2:3000';
+    return 'http://192.168.0.122:3000';
   }
 
   static String get authBase => '$baseUrl/auth';

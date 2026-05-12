@@ -5,11 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import '../../services/video_download_service.dart';
 import '../../view_models/agent_full_access_view_model.dart';
-import '../../models/video_generator_models.dart';
 import '../../models/product_idea_model.dart';
 import '../../models/video.dart';
 import 'package:ideaspark/models/slogan_model.dart';
-import 'package:ideaspark/views/generators/components/video_result_card.dart';
 
 class AgentFullAccessScreen extends StatefulWidget {
   const AgentFullAccessScreen({super.key});
@@ -270,7 +268,8 @@ class _AgentFullAccessScreenState extends State<AgentFullAccessScreen> {
                     ),
                   ],
                   if (viewModel.isSlogansLoading || viewModel.isVideoLoading || viewModel.isProductLoading ||
-                      viewModel.slogans != null || viewModel.videoIdea != null || viewModel.productIdea != null) ...[
+                      viewModel.slogans != null || viewModel.generatedVideo != null || viewModel.productIdea != null ||
+                      viewModel.videoError != null) ...[
                     const SizedBox(height: 32),
                     Text(
                       '2. Résultats de la Stratégie IA',
@@ -300,9 +299,11 @@ class _AgentFullAccessScreenState extends State<AgentFullAccessScreen> {
                     
                     // Video Section
                     if (viewModel.isVideoLoading)
-                      _buildSectionLoading('🎬 Concept Vidéo', colorScheme)
-                    else if (viewModel.videoIdea != null)
-                      _buildVideoResult(viewModel.videoIdea!, viewModel.generatedVideo, colorScheme),
+                      _buildSectionLoading('🎬 Vidéo Pexels', colorScheme)
+                    else if (viewModel.videoError != null)
+                      _buildVideoError(viewModel.videoError!, colorScheme)
+                    else if (viewModel.generatedVideo != null)
+                      _buildVideoResult(viewModel.generatedVideo!, colorScheme),
                     
                     const SizedBox(height: 24),
                     
@@ -313,7 +314,7 @@ class _AgentFullAccessScreenState extends State<AgentFullAccessScreen> {
                       _buildProductResult(viewModel.productIdea!, colorScheme),
                     
                     if (!viewModel.isSlogansLoading && !viewModel.isVideoLoading && !viewModel.isProductLoading &&
-                        (viewModel.slogans != null || viewModel.videoIdea != null || viewModel.productIdea != null)) ...[
+                        (viewModel.slogans != null || viewModel.generatedVideo != null || viewModel.productIdea != null)) ...[
                       const SizedBox(height: 32),
                       _buildFinalPlanCard(colorScheme),
                     ],
@@ -490,37 +491,29 @@ class _AgentFullAccessScreenState extends State<AgentFullAccessScreen> {
     );
   }
 
-  Widget _buildVideoResult(VideoIdea video, Video? generatedVideo, ColorScheme colorScheme) {
+  Widget _buildVideoResult(Video video, ColorScheme colorScheme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('🎬 Concept Vidéo', colorScheme),
+        _buildSectionTitle('🎬 Vidéo Pexels', colorScheme),
         const SizedBox(height: 12),
-        VideoResultCard(
-          idea: video,
-          isFavorite: false,
-          onFavoriteToggle: () {},
-        ),
-        if (generatedVideo != null) ...[
-          const SizedBox(height: 16),
-          _ActualVideoCard(
-            video: generatedVideo,
-            onSave: () async {
-              final success = await VideoDownloadService.saveToGallery(generatedVideo.videoUrl);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(success 
-                      ? '✅ Vidéo sauvegardée dans la galerie!' 
+        _ActualVideoCard(
+          video: video,
+          onSave: () async {
+            final success = await VideoDownloadService.saveToGallery(video.videoUrl);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(success
+                      ? '✅ Vidéo sauvegardée dans la galerie!'
                       : '❌ Erreur lors du téléchargement'),
-                    backgroundColor: success ? Colors.green : Colors.red,
-                  ),
-                );
-              }
-            },
-            onShare: () => _showShareDialog(context, colorScheme, generatedVideo),
-          ),
-        ],
+                  backgroundColor: success ? Colors.green : Colors.red,
+                ),
+              );
+            }
+          },
+          onShare: () => _showShareDialog(context, colorScheme, video),
+        ),
       ],
     );
   }
@@ -581,6 +574,40 @@ class _AgentFullAccessScreenState extends State<AgentFullAccessScreen> {
               _FeatureRow(colorScheme: colorScheme, icon: '👥', text: 'Cible: ${idea.produit.cible}'),
               _FeatureRow(colorScheme: colorScheme, icon: '💶', text: 'Modèle économique: ${idea.produit.modeleEconomique}'),
               _FeatureRow(colorScheme: colorScheme, icon: '🧪', text: 'MVP: ${idea.produit.mvp}'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVideoError(String error, ColorScheme colorScheme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('🎬 Concept Vidéo', colorScheme),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colorScheme.errorContainer,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colorScheme.error.withOpacity(0.4)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.error_outline, color: colorScheme.error),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Erreur Video Agent: $error',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colorScheme.onErrorContainer,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

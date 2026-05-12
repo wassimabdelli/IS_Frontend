@@ -8,7 +8,8 @@ import 'package:flutter/foundation.dart';
 import '../models/video_generator_models.dart';
 
 class VideoGeneratorService {
-  /// Génère une idée de vidéo (script) à partir d'un prompt (Agent Full Access)
+  /// Génère une idée de vidéo (script IA) à partir d'un prompt (Agent Full Access)
+  /// Utilise POST /ai/video-ideas/generate (VideoIdeaAiController — OpenAI)
   static Future<VideoIdea> generateVideoIdeaFromPrompt({
     required String prompt,
   }) async {
@@ -16,7 +17,8 @@ class VideoGeneratorService {
       final token = AuthService().accessToken;
       if (token == null) throw Exception('Not authenticated');
 
-      final url = Uri.parse(ApiConfig.generateVideoIdeasUrl);
+      // ✅ Correct endpoint: AI script generation via OpenAI (VideoIdeaAiController)
+      final url = Uri.parse(ApiConfig.generateAiVideoIdeaUrl);
 
       final response = await http.post(
         url,
@@ -25,7 +27,7 @@ class VideoGeneratorService {
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-          'platform': 'InstagramReels',
+          'platform': 'instagram',
           'duration': '30s',
           'goal': 'ViralEngagement',
           'creatorType': 'Influencer',
@@ -37,20 +39,56 @@ class VideoGeneratorService {
           'targetAudience': 'Entrepreneurs',
           'productDescription': prompt,
         }),
-      ).timeout(const Duration(seconds: 45));
+      ).timeout(const Duration(seconds: 60));
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final List<dynamic> ideasJson = data is List ? data : (data['ideas'] ?? [data]);
-        if (ideasJson.isEmpty) throw Exception('No video ideas generated');
-        return VideoIdea.fromJson(ideasJson.first);
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        // /ai/video-ideas/generate returns a flat ContentBlockGenerationResult:
+        // { title, hooks, scriptOutline, contentType, ctaType, platform, format, description, tags }
+        // Normalize to VideoIdea-compatible format before parsing
+        final normalized = _normalizeAiVideoIdeaResponse(data, prompt);
+        return VideoIdea.fromJson(normalized);
       } else {
-        throw Exception('Failed to generate video idea: ${response.statusCode}');
+        throw Exception(
+          'Failed to generate video idea: ${response.statusCode} — ${response.body}',
+        );
       }
     } catch (e) {
       print('❌ [VideoGenerator] Error in generateVideoIdeaFromPrompt: $e');
       rethrow;
     }
+  }
+
+  /// Normalise la réponse de /ai/video-ideas/generate vers le format VideoIdea
+  static Map<String, dynamic> _normalizeAiVideoIdeaResponse(
+    Map<String, dynamic> data,
+    String prompt,
+  ) {
+    final hooks = data['hooks'] as List<dynamic>? ?? [];
+    final firstHook = hooks.isNotEmpty ? hooks.first as String : '';
+    final scriptOutline = data['scriptOutline'] as String? ?? '';
+    final tags = (data['tags'] as List<dynamic>?)?.cast<String>() ?? [];
+
+    return {
+      'id': 'agent-${DateTime.now().millisecondsSinceEpoch}',
+      'title': data['title'] ?? 'Concept Vidéo',
+      'hook': firstHook,
+      // Combine scriptOutline + all hooks as the script body
+      'script': [
+        if (scriptOutline.isNotEmpty) scriptOutline,
+        if (hooks.length > 1) '\nVariantes de hook:\n${hooks.skip(1).join('\n')}',
+      ].join('\n'),
+      'scenes': <dynamic>[],
+      'cta': data['ctaType'] ?? '',
+      'caption': data['description'] ?? '',
+      'hashtags': tags,
+      'thumbnailText': data['title'] ?? '',
+      'filmingNotes': data['format'] != null ? 'Format: ${data['format']}' : '',
+      'complianceNote': '',
+      'suggestedLocations': <dynamic>[],
+      'locationHooks': <dynamic>[],
+      'createdAt': DateTime.now().toIso8601String(),
+    };
   }
 
   /// Rechercher une vidéo via Pexels Videos API

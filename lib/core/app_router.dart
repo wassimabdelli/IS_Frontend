@@ -698,6 +698,18 @@ GoRouter createAppRouter() {
           return UserProfileScreen(userId: userId);
         },
       ),
+      GoRoute(
+        path: '/chat/:userId',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final userId = state.pathParameters['userId']!;
+          final receiverName = state.extra is String ? state.extra as String : 'Utilisateur';
+          return ChatScreen(
+            receiverId: userId,
+            receiverName: receiverName,
+          );
+        },
+      ),
     ],
   );
 }
